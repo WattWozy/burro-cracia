@@ -85,6 +85,22 @@ function architectSlot(key: FieldKey): number | null {
   return m ? Number(m[1]) : null;
 }
 
+/**
+ * Splits a group's fields into consecutive runs: each architect slot gets its own run
+ * (rendered as its own grid, so an architect never starts mid-row), and non-architect
+ * fields are grouped together.
+ */
+function chunkByArchitect(fields: FieldKey[]): { slot: number | null; fields: FieldKey[] }[] {
+  const chunks: { slot: number | null; fields: FieldKey[] }[] = [];
+  for (const k of fields) {
+    const slot = architectSlot(k);
+    const last = chunks[chunks.length - 1];
+    if (last && last.slot === slot) last.fields.push(k);
+    else chunks.push({ slot, fields: [k] });
+  }
+  return chunks;
+}
+
 /** Highest architect slot holding any data — slots above it are considered unused. */
 function highestUsedSlot(data: Project["data"]): number {
   let highest = 0;
@@ -164,6 +180,34 @@ export default function ProjectDataTab({ project, bureau, onUpdate }: Props) {
     return typeof normalized === "string" ? normalized : "";
   }
 
+  function renderField(k: FieldKey) {
+    const isDate = DATE_FIELDS.has(k);
+    const value = getSafeValue(k);
+    const rawValue = project.data?.[k] ?? "";
+    const studioValue = typeof bureauDefaults[k] === "string" ? bureauDefaults[k] : undefined;
+    const isModified = Boolean(studioValue) && rawValue !== "" && rawValue !== studioValue;
+
+    return (
+      <div key={k} className={`field ${WIDE_FIELDS.has(k) ? "wide" : ""}`}>
+        <label>{KEYS[k]}</label>
+        <input
+          type={isDate ? "date" : "text"}
+          value={value}
+          onChange={(e) => handleUpdate(k, e.target.value)}
+          placeholder={KEYS[k]}
+        />
+        {isModified && (
+          <small className="field-hint">
+            Despacho: {studioValue}{" "}
+            <button type="button" className="btn-link" onClick={() => handleUpdate(k, studioValue!)}>
+              Restaurar
+            </button>
+          </small>
+        )}
+      </div>
+    );
+  }
+
   const hasBureauDefaults = bureau && Object.keys(bureauDefaults).length > 0;
 
   return (
@@ -196,36 +240,17 @@ export default function ProjectDataTab({ project, bureau, onUpdate }: Props) {
         <div key={group.title}>
           {gi > 0 && <div className="field-group-divider" />}
           <p className="field-group-title">{group.title}</p>
-          <div className="grid">
-            {group.fields
-              .filter((k) => (architectSlot(k) ?? 0) <= visibleArchitects)
-              .map((k) => {
-              const isDate = DATE_FIELDS.has(k);
-              const value = getSafeValue(k);
-              const rawValue = project.data?.[k] ?? "";
-              const studioValue = typeof bureauDefaults[k] === "string" ? bureauDefaults[k] : undefined;
-              const isModified = Boolean(studioValue) && rawValue !== "" && rawValue !== studioValue;
-
-              return (
-                <div key={k} className={`field ${WIDE_FIELDS.has(k) ? "wide" : ""}`}>
-                  <label>{KEYS[k]}</label>
-                  <input
-                    type={isDate ? "date" : "text"}
-                    value={value}
-                    onChange={(e) => handleUpdate(k, e.target.value)}
-                    placeholder={KEYS[k]}
-                  />
-                  {isModified && (
-                    <small className="field-hint">
-                      Despacho: {studioValue}{" "}
-                      <button type="button" className="btn-link" onClick={() => handleUpdate(k, studioValue!)}>
-                        Restaurar
-                      </button>
-                    </small>
-                  )}
-                </div>
-              );
-            })}
+          <div className="field-stack">
+            {chunkByArchitect(
+              group.fields.filter((k) => (architectSlot(k) ?? 0) <= visibleArchitects)
+            ).map((chunk) => (
+              <div
+                key={chunk.fields[0]}
+                className={`grid${chunk.slot && chunk.fields.length === 3 ? " architect-row" : ""}`}
+              >
+                {chunk.fields.map(renderField)}
+              </div>
+            ))}
           </div>
           {group.fields.includes("arquitecto1") && visibleArchitects < MAX_ARCHITECTS && (
             <button type="button" className="btn secondary btn--sm" style={{ marginTop: 12 }} onClick={showMoreArchitects}>

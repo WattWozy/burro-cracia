@@ -417,6 +417,18 @@ h3 { font-size: 14px; font-weight: 600; margin: 0; }
   margin: 0 0 10px;
 }
 
+/* Stacked grids within one field group (one grid per architect). */
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* One architect per row: name wide, colegiado + DNI narrow. */
+.grid.architect-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
 /* ─── Tab header with save indicator ─────────────────────── */
 
 .tab-header {
@@ -523,6 +535,7 @@ h3 { font-size: 14px; font-weight: 600; margin: 0; }
   }
 
   .grid { grid-template-columns: 1fr; }
+  .grid.architect-row { grid-template-columns: 1fr; }
   .doc-dates { grid-template-columns: 1fr; }
   .panel { padding: 16px; }
   .fieldmap { grid-template-columns: 1fr; }
