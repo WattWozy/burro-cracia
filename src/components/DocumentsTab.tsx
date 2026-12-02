@@ -33,6 +33,9 @@ const DATES_BY_TEMPLATE: Record<string, DateFieldSpec[]> = {
     { key: "certificado", label: "Fecha de terminación" },
     { key: "certificadoExp", label: "Fecha de expedición" },
   ],
+  encargo: [
+    { key: "encargo", label: "Fecha de firma" },
+  ],
 };
 
 function getDatesForTemplate(template: Template): DateFieldSpec[] {

@@ -32,11 +32,28 @@ const GROUPS: FieldGroup[] = [
     title: "Equipo facultativo",
     fields: [
       "arquitectos",
-      "arquitecto1", "colegiado1",
-      "arquitecto2", "colegiado2",
-      "arquitecto3", "colegiado3",
-      "arquitecto4", "colegiado4",
+      "arquitecto1", "colegiado1", "dni1",
+      "arquitecto2", "colegiado2", "dni2",
+      "arquitecto3", "colegiado3", "dni3",
+      "arquitecto4", "colegiado4", "dni4",
       "arquitecto_tecnico",
+    ],
+  },
+  {
+    title: "Domicilio de los arquitectos",
+    fields: [
+      "domicilio1", "cp1", "municipio_arq1", "telefono1",
+      "domicilio2", "cp2", "municipio_arq2", "telefono2",
+      "domicilio3", "cp3", "municipio_arq3", "telefono3",
+      "domicilio4", "cp4", "municipio_arq4", "telefono4",
+    ],
+  },
+  {
+    title: "Despacho",
+    fields: [
+      "despacho_razon_social", "despacho_cif", "despacho_registro",
+      "despacho_direccion", "despacho_cp",
+      "despacho_municipio", "despacho_telefono",
     ],
   },
   {
@@ -59,6 +76,25 @@ type Props = {
   onUpdate: (key: FieldKey, value: string) => void;
 };
 
+const MAX_ARCHITECTS = 4;
+const ARCHITECT_SLOT = /^(?:arquitecto|colegiado|dni|domicilio|cp|municipio_arq|telefono)([1-4])$/;
+
+/** 1-based architect slot a field belongs to, or null for non per-architect fields. */
+function architectSlot(key: FieldKey): number | null {
+  const m = ARCHITECT_SLOT.exec(key);
+  return m ? Number(m[1]) : null;
+}
+
+/** Highest architect slot holding any data — slots above it are considered unused. */
+function highestUsedSlot(data: Project["data"]): number {
+  let highest = 0;
+  for (const [key, value] of Object.entries(data ?? {})) {
+    const slot = architectSlot(key as FieldKey);
+    if (slot && slot > highest && typeof value === "string" && value.trim()) highest = slot;
+  }
+  return highest;
+}
+
 /**
  * Form for all project fields that appear across multiple documents.
  *
@@ -72,6 +108,21 @@ export default function ProjectDataTab({ project, bureau, onUpdate }: Props) {
 
   const [lastSaved, setLastSaved] = useState<number | null>(null);
   const fadeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Unused architect slots stay collapsed to keep the form short. Slots with data
+  // are always shown; "+ Añadir arquitecto" reveals one more. Keyed by project so
+  // switching projects resets the manual expansion.
+  const [expanded, setExpanded] = useState<{ projectId: string; count: number }>({
+    projectId: project.id,
+    count: 0,
+  });
+  const manualCount = expanded.projectId === project.id ? expanded.count : 0;
+  const visibleArchitects = Math.min(
+    MAX_ARCHITECTS,
+    Math.max(1, highestUsedSlot(project.data), manualCount)
+  );
+  const showMoreArchitects = () =>
+    setExpanded({ projectId: project.id, count: visibleArchitects + 1 });
 
   useEffect(() => {
     if (!bureau) return;
@@ -146,7 +197,9 @@ export default function ProjectDataTab({ project, bureau, onUpdate }: Props) {
           {gi > 0 && <div className="field-group-divider" />}
           <p className="field-group-title">{group.title}</p>
           <div className="grid">
-            {group.fields.map((k) => {
+            {group.fields
+              .filter((k) => (architectSlot(k) ?? 0) <= visibleArchitects)
+              .map((k) => {
               const isDate = DATE_FIELDS.has(k);
               const value = getSafeValue(k);
               const rawValue = project.data?.[k] ?? "";
@@ -174,6 +227,11 @@ export default function ProjectDataTab({ project, bureau, onUpdate }: Props) {
               );
             })}
           </div>
+          {group.fields.includes("arquitecto1") && visibleArchitects < MAX_ARCHITECTS && (
+            <button type="button" className="btn secondary btn--sm" style={{ marginTop: 12 }} onClick={showMoreArchitects}>
+              + Añadir arquitecto
+            </button>
+          )}
         </div>
       ))}
     </section>

@@ -34,6 +34,30 @@ export function getBureauFieldDefaults(
   if (pro4?.colegiado) mapped.colegiado4 = pro4.colegiado;
   if (technicalPro?.name) mapped.arquitecto_tecnico = technicalPro.name;
 
+  // Per-architect identity + domicile and studio identity/address —
+  // used by the "encargo" (COAVN visado) template.
+  const perArchitect = [
+    ["dni", "dni"],
+    ["domicilio", "street"],
+    ["cp", "postalCode"],
+    ["municipio_arq", "municipality"],
+    ["telefono", "phone"],
+  ] as const;
+  [pro1, pro2, pro3, pro4].forEach((pro, i) => {
+    if (!pro) return;
+    for (const [prefix, prop] of perArchitect) {
+      const value = pro[prop];
+      if (value) mapped[`${prefix}${i + 1}` as FieldKey] = value;
+    }
+  });
+  if (bureau.legalName) mapped.despacho_razon_social = bureau.legalName;
+  if (bureau.cif) mapped.despacho_cif = bureau.cif;
+  if (bureau.registroColegial) mapped.despacho_registro = bureau.registroColegial;
+  if (bureau.address?.street) mapped.despacho_direccion = bureau.address.street;
+  if (bureau.address?.postalCode) mapped.despacho_cp = bureau.address.postalCode;
+  if (bureau.address?.municipality) mapped.despacho_municipio = bureau.address.municipality;
+  if (bureau.contact?.phone) mapped.despacho_telefono = bureau.contact.phone;
+
   const combined: Partial<Record<FieldKey, string>> = {
     ...mapped,
     ...(bureau.defaults ?? {}),

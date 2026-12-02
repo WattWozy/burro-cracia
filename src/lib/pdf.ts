@@ -25,7 +25,6 @@ function mapFor(t: Template): Record<string, unknown> {
 function fieldValue(project: Project, t: Template, fieldName: string): string {
   const key = mapFor(t)[fieldName];
   if (typeof key !== "string" || !key) return "";
-  if (!key) return "";
 
   const data = project.data || {};
   const dates = project.dates || {};
@@ -74,6 +73,9 @@ function fieldValue(project: Project, t: Template, fieldName: string): string {
     expedicion_dia: ["expedicionIncidencias", 0],
     expedicion_mes: ["expedicionIncidencias", 1],
     expedicion_anio: ["expedicionIncidencias", 2],
+    encargo_dia: ["encargo", 0],
+    encargo_mes: ["encargo", 1],
+    encargo_anio: ["encargo", 2],
   };
 
   if (Object.hasOwn(pairs, key)) {

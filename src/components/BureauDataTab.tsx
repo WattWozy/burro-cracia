@@ -1,8 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import type { Bureau } from "@/lib/types";
+import type { Bureau, Professional } from "@/lib/types";
 import { v4 as uuid } from "uuid";
+
+const PROFESSIONAL_FIELDS = [
+  "name", "dni", "colegiado", "colegio", "role",
+  "street", "postalCode", "municipality", "phone",
+] as const satisfies readonly (keyof Professional)[];
+
+const PROFESSIONAL_LABELS: Record<(typeof PROFESSIONAL_FIELDS)[number], string> = {
+  name: "Nombre",
+  dni: "DNI",
+  colegiado: "Nº colegiado",
+  colegio: "Colegio",
+  role: "Cargo / especialidad",
+  street: "Domicilio (calle y número)",
+  postalCode: "Código postal",
+  municipality: "Municipio",
+  phone: "Teléfono",
+};
+
+const WIDE_PROFESSIONAL_FIELDS = new Set<string>(["role", "street"]);
 
 interface Props {
   bureau: Bureau;
@@ -69,6 +88,14 @@ export default function BureauDataTab({ bureau: initialBureau, onSave }: Props) 
             id="bureau-cif"
             value={bureau.cif ?? ""}
             onChange={(e) => update("cif", e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="bureau-registro">Nº registro colegial (sociedad)</label>
+          <input
+            id="bureau-registro"
+            value={bureau.registroColegial ?? ""}
+            onChange={(e) => update("registroColegial", e.target.value)}
           />
         </div>
       </div>
@@ -158,10 +185,10 @@ export default function BureauDataTab({ bureau: initialBureau, onSave }: Props) 
             </button>
           </div>
           <div className="grid">
-            {(["name", "dni", "colegiado", "colegio", "role"] as const).map((field) => (
-              <div key={field} className={field === "role" ? "field wide" : "field"}>
+            {PROFESSIONAL_FIELDS.map((field) => (
+              <div key={field} className={WIDE_PROFESSIONAL_FIELDS.has(field) ? "field wide" : "field"}>
                 <label htmlFor={`prof-${pro.id}-${field}`}>
-                  {{ name: "Nombre", dni: "DNI", colegiado: "Nº colegiado", colegio: "Colegio", role: "Cargo / especialidad" }[field]}
+                  {PROFESSIONAL_LABELS[field]}
                 </label>
                 <input
                   id={`prof-${pro.id}-${field}`}
@@ -185,7 +212,10 @@ export default function BureauDataTab({ bureau: initialBureau, onSave }: Props) 
           onClick={() =>
             update("professionals", [
               ...bureau.professionals,
-              { id: uuid(), name: "", dni: "", colegiado: "", colegio: "", role: "" },
+              {
+                id: uuid(), name: "", dni: "", colegiado: "", colegio: "", role: "",
+                street: "", postalCode: "", municipality: "", phone: "",
+              },
             ])
           }
         >

@@ -36,6 +36,13 @@ export const BUILTIN_TEMPLATES: Template[] = [
     pdfPath: "/templates/LibroIncidencias.pdf",
     builtin: true,
   },
+  {
+    id: "encargo",
+    name: "Comunicación de encargo profesional y solicitud del Visado",
+    filename: "Com_encargo_prof_y_solicitud_visado.pdf",
+    pdfPath: "/templates/Com_Encargo_Profesional_y_Solicitud_Visado.pdf",
+    builtin: true,
+  },
 ];
 
 export const STORAGE_PREFIX = "rellenador_v2";

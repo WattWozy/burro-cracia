@@ -14,6 +14,33 @@ export type FieldKey =
   | "colegiado2"
   | "colegiado3"
   | "colegiado4"
+  | "dni1"
+  | "dni2"
+  | "dni3"
+  | "dni4"
+  | "domicilio1"
+  | "cp1"
+  | "municipio_arq1"
+  | "telefono1"
+  | "domicilio2"
+  | "cp2"
+  | "municipio_arq2"
+  | "telefono2"
+  | "domicilio3"
+  | "cp3"
+  | "municipio_arq3"
+  | "telefono3"
+  | "domicilio4"
+  | "cp4"
+  | "municipio_arq4"
+  | "telefono4"
+  | "despacho_razon_social"
+  | "despacho_cif"
+  | "despacho_registro"
+  | "despacho_direccion"
+  | "despacho_cp"
+  | "despacho_municipio"
+  | "despacho_telefono"
   | "arquitecto_tecnico"
   | "representante"
   | "expediente"
@@ -45,7 +72,10 @@ export type FieldKey =
   | "expedicion_anio"
   | "cert_dia"
   | "cert_mes"
-  | "cert_anio";
+  | "cert_anio"
+  | "encargo_dia"
+  | "encargo_mes"
+  | "encargo_anio";
 
 export interface Project {
   id: string;
@@ -78,6 +108,11 @@ export interface Professional {
   colegiado: string;
   colegio: string;
   role: string;
+  /** Personal domicile — the COAVN encargo form asks for each architect's own address. */
+  street?: string;
+  postalCode?: string;
+  municipality?: string;
+  phone?: string;
 }
 
 
@@ -99,6 +134,8 @@ export interface Bureau {
   name: string;
   legalName: string;
   cif: string;
+  /** Nº de registro colegial de la sociedad profesional (COAVN). */
+  registroColegial?: string;
   createdAt: string;
 
   professionals: Professional[];
